@@ -44,3 +44,7 @@ unused/anonymization/docs/*.log
 unused/anonymization/docs/*.out
 unused/anonymization/docs/*.toc
 unused/anonymization/scripts/__pycache__/
+
+# Local scratch and generated output
+tmp/
+output/
