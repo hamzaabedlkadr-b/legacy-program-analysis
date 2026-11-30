@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Proper RAG Answering Pattern</title>
+  <desc id="desc">Professional enterprise diagram explaining why the latest RAG workflow is the proper way to answer comparison questions with source-backed evidence.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#256d85"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 40px; font-weight: 700; fill: #0f2a43; }
+    .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 21px; fill: #475569; }
+    .box { stroke-width: 2; rx: 14; }
+    .step { font-family: Arial, Helvetica, sans-serif; font-size: 17px; font-weight: 700; fill: #334155; text-transform: uppercase; letter-spacing: 0.3px; }
+    .head { font-family: Arial, Helvetica, sans-serif; font-size: 24px; font-weight: 700; fill: #0f172a; }
+    .small { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #475569; }
+    .section { font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: 700; fill: #0f172a; }
+    .item { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #334155; }
+    .result { font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: 700; fill: #0f172a; }
+    .footer { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #475569; }
+    .arrow { fill: none; stroke: #256d85; stroke-width: 3; marker-end: url(#arrow); }
+    .muted-arrow { fill: none; stroke: #64748b; stroke-width: 2.5; marker-end: url(#arrow); }
+    .divider { stroke: #cbd5e1; stroke-width: 2; }
+  </style>
+
+  <rect class="bg" width="1600" height="900"/>
+
+  <text class="title" x="800" y="58" text-anchor="middle">Proper RAG Answering Pattern</text>
+  <text class="subtitle" x="800" y="92" text-anchor="middle">Use the source-backed field that matches the question, then explain heuristic categories as supporting context.</text>
+
+  <rect class="box" x="70" y="138" width="330" height="132" fill="#eaf3f8" stroke="#6ea4b7"/>
+  <text class="step" x="96" y="174">Question</text>
+  <text class="head" x="96" y="210">Which program has</text>
+  <text class="head" x="96" y="239">more copybooks?</text>
+
+  <rect class="box" x="500" y="138" width="420" height="132" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="step" x="526" y="174">Retrieve</text>
+  <text class="head" x="526" y="210">Relevant Records</text>
+  <text class="small" x="526" y="242">architecture.copybooks.json</text>
+
+  <rect class="box" x="1030" y="138" width="500" height="132" fill="#f4f7fb" stroke="#8da2bd"/>
+  <text class="step" x="1056" y="174">Answer</text>
+  <text class="head" x="1056" y="210">Neither program has more</text>
+  <text class="small" x="1056" y="242">PDB305 = 12 total copybooks; PDCBVC = 12 total copybooks</text>
+
+  <path class="arrow" d="M400 204 H488"/>
+  <path class="arrow" d="M920 204 H1018"/>
+
+  <rect class="box" x="70" y="338" width="460" height="230" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="70" y="338" width="460" height="12" rx="6" fill="#315b7d"/>
+  <text class="section" x="98" y="384">Use for Total Answer</text>
+  <circle cx="108" cy="425" r="5" fill="#256d85"/>
+  <text class="item" x="126" y="431">content.all</text>
+  <circle cx="108" cy="466" r="5" fill="#256d85"/>
+  <text class="item" x="126" y="472">COPY statements</text>
+  <circle cx="108" cy="507" r="5" fill="#256d85"/>
+  <text class="item" x="126" y="513">copybooks_total</text>
+
+  <rect class="box" x="570" y="338" width="460" height="230" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="570" y="338" width="460" height="12" rx="6" fill="#b4832c"/>
+  <text class="section" x="598" y="384">Use Only as Context</text>
+  <circle cx="608" cy="425" r="5" fill="#b4832c"/>
+  <text class="item" x="626" y="431">meta.counts.business</text>
+  <circle cx="608" cy="466" r="5" fill="#b4832c"/>
+  <text class="item" x="626" y="472">utilities</text>
+  <circle cx="608" cy="507" r="5" fill="#b4832c"/>
+  <text class="item" x="626" y="513">state_context</text>
+
+  <rect class="box" x="1070" y="338" width="460" height="230" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="1070" y="338" width="460" height="12" rx="6" fill="#2f7d73"/>
+  <text class="section" x="1098" y="384">Keep Evidence Attached</text>
+  <circle cx="1108" cy="425" r="5" fill="#2f7d73"/>
+  <text class="item" x="1126" y="431">source_file</text>
+  <circle cx="1108" cy="466" r="5" fill="#2f7d73"/>
+  <text class="item" x="1126" y="472">evidence_ref</text>
+  <circle cx="1108" cy="507" r="5" fill="#2f7d73"/>
+  <text class="item" x="1126" y="513">line-level evidence</text>
+
+  <path class="muted-arrow" d="M710 270 V308 H300 V326"/>
+  <path class="muted-arrow" d="M710 270 V326"/>
+  <path class="muted-arrow" d="M710 270 V308 H1300 V326"/>
+  <path class="arrow" d="M530 453 H558"/>
+  <path class="arrow" d="M1030 453 H1058"/>
+
+  <rect class="box" x="150" y="640" width="340" height="112" fill="#eef6ff" stroke="#8da2bd"/>
+  <text class="step" x="178" y="674">Check</text>
+  <text class="head" x="178" y="710">Compare totals first</text>
+  <text class="small" x="178" y="738">Do not compare category counts as totals</text>
+
+  <rect class="box" x="630" y="640" width="340" height="112" fill="#fff7e8" stroke="#c69a45"/>
+  <text class="step" x="658" y="674">Clarify</text>
+  <text class="head" x="658" y="710">Explain subcategory difference</text>
+  <text class="small" x="658" y="738">business-classified: 6 vs 5</text>
+
+  <rect class="box" x="1110" y="640" width="340" height="112" fill="#eef8f3" stroke="#86b99f"/>
+  <text class="step" x="1138" y="674">Validate</text>
+  <text class="head" x="1138" y="710">Re-scan source fields</text>
+  <text class="small" x="1138" y="738">Confirm the final claim</text>
+
+  <path class="arrow" d="M320 568 V628"/>
+  <path class="arrow" d="M800 568 V628"/>
+  <path class="arrow" d="M1280 568 V628"/>
+  <path class="arrow" d="M490 696 H618"/>
+  <path class="arrow" d="M970 696 H1098"/>
+  <path class="muted-arrow" d="M1280 640 V602 H710 V282"/>
+
+  <rect x="70" y="806" width="1460" height="54" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="footer" x="800" y="840" text-anchor="middle">Main principle: the final answer follows the source-backed total, while heuristic categories remain explanatory evidence.</text>
+</svg>

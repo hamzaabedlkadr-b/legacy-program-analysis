@@ -1,0 +1,753 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  urlcolor=blue!50!black
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\renewcommand{\arraystretch}{1.25}
+\sloppy
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\strong}[1]{\textbf{#1}}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.3pt,
+  backgroundcolor=\color{gray!6},
+  rulecolor=\color{gray!35},
+  xleftmargin=0.02\linewidth,
+  xrightmargin=0.02\linewidth
+}
+
+\title{\textbf{Detailed Report on the Current COBOL RAG System}}
+\author{control\_flow workspace}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The current RAG system is a metadata-aware hybrid retrieval architecture for COBOL program analysis. It is not only a vector search over raw text. It builds structured evidence from COBOL source files, copybooks, control-flow outputs, MAPA/Hamza final scripts, and optional cobol-rekt knowledge-base bundles. At query time, it routes the question, detects intent, retrieves candidates through Chroma semantic search and BM25 lexical search, reranks the results using intent-specific chunk-type boosts, validates whether the retrieved evidence is sufficient, and only then asks a local Ollama LLM to synthesize a cited answer.
+\end{abstract}
+
+\section{Purpose of the System}
+
+The RAG system exists to answer questions about legacy COBOL programs from indexed evidence rather than from model memory. Its main goals are:
+
+\begin{itemize}
+  \item retrieve facts from generated COBOL analysis artifacts;
+  \item preserve the source path, program, chunk type, entity key, and evidence metadata for each fact;
+  \item combine exact static inventory from MAPA/Hamza with richer explanatory context from cobol-rekt;
+  \item prefer deterministic structured answers for exact facts such as counts, calls, copybooks, variables, and line-level evidence;
+  \item use the LLM only as a synthesis layer after evidence retrieval;
+  \item refuse to infer when the indexed evidence does not support the requested entity or intent.
+\end{itemize}
+
+This design is important for questions like ``which program has more copybooks?'' because the system must compare the correct total field, for example \code{content.all} or \code{copybooks_total}, rather than a heuristic subcategory such as \code{meta.counts.business}.
+
+\section{High-Level Architecture}
+
+The architecture has three main phases:
+
+\begin{enumerate}
+  \item \strong{Build and evidence generation}: source files are analyzed and converted into structured artifacts.
+  \item \strong{Indexing and synchronization}: JSON and JSONL records are loaded, chunked, embedded, and stored in Chroma with metadata.
+  \item \strong{Query-time retrieval and answer generation}: the user question is routed, expanded, retrieved, reranked, validated, and synthesized.
+\end{enumerate}
+
+\begin{verbatim}
+COBOL inputs
+  -> final_scripts artifacts
+  -> RAG JSONL records
+  -> metadata-preserving loader
+  -> Chroma vector index + BM25 lexical index
+  -> hybrid retrieval and reranking
+  -> evidence validation
+  -> local LLM synthesis
+  -> final answer with sources
+\end{verbatim}
+
+\section{Input Evidence}
+
+The system indexes evidence from two broad families.
+
+\subsection{MAPA/Hamza Evidence}
+
+MAPA/Hamza evidence is generated from the local analysis pipeline in the \code{control_flow} workspace. It includes:
+
+\begin{itemize}
+  \item COBOL source files, for example \code{PDCBVC.CBL} and \code{PDB305.CBL};
+  \item copybooks and BMS map-related files;
+  \item control-flow JSON outputs;
+  \item final scripts artifacts for calls, copybooks, variables, comments, business rules, UI navigation, JCL/file I/O, SQL includes, DB2 tables, and control-flow summaries;
+  \item global RAG maps such as program, entity, and relationship indexes.
+\end{itemize}
+
+These records are marked with \code{source_system = mapa_hamza}. They are treated as the primary source for exact static inventory: counts, explicit COPY statements, call targets, COMMAREA parameters, control-flow edges, and line-level facts.
+
+\subsection{cobol-rekt Evidence}
+
+The optional cobol-rekt bundle is imported from \code{knowledge-base_rag}. It adds richer explanatory context, including:
+
+\begin{itemize}
+  \item call contracts;
+  \item paragraph logic;
+  \item workflows;
+  \item error paths;
+  \item screen behavior;
+  \item copybook field chunks;
+  \item variable group and dataflow context.
+\end{itemize}
+
+These records are marked with \code{source_system = cobol_rekt}. They are useful for deep explanations, but they do not overwrite MAPA/Hamza static facts.
+
+\section{Combined Index Content}
+
+The current combined RAG manifest records the following combined index:
+
+\begin{longtable}{|p{0.34\linewidth}|p{0.58\linewidth}|}
+\hline
+\strong{Item} & \strong{Current value} \\
+\hline
+Combined JSONL & \path{artifacts/final/final_scripts/output/combined/rag_index/PDB305_PDCBVC_combined.jsonl} \\
+\hline
+Base count & 1187 records \\
+\hline
+Added count & 829 records \\
+\hline
+Total count & 2016 records \\
+\hline
+Maximum RAG text size in importer & 12000 characters \\
+\hline
+Integration contexts & 5 call contexts, 67 paragraph contexts, 171 variable contexts, 5 entity links \\
+\hline
+\end{longtable}
+
+Important imported chunk families include:
+
+\begin{longtable}{|p{0.30\linewidth}|p{0.18\linewidth}|p{0.42\linewidth}|}
+\hline
+\strong{Chunk family} & \strong{Count} & \strong{Use in retrieval} \\
+\hline
+\code{business_rule} & 72 & Business-rule questions, conditions, actions, and rule evidence. \\
+\hline
+\code{dataflow.variable} & 163 & Variable origin, reads, writes, control sites, and lifecycle. \\
+\hline
+\code{static_value.propagation} & 98 & Literal propagation and hardcoded value analysis. \\
+\hline
+\code{error_path} & 53 & Error-flow and abnormal-path questions. \\
+\hline
+\code{paragraph_logic} & 45 & Paragraph explanation and control-flow reasoning. \\
+\hline
+\code{controlflow.cfg} & 37 & Graph edges, transitions, and control-flow structure. \\
+\hline
+\code{copybook_fields} & 21 & Field-level copybook evidence. \\
+\hline
+\code{workflow} & 20 & Higher-level process and path explanations. \\
+\hline
+\code{call_contract} & 5 & External call contract and parameter context. \\
+\hline
+\code{screen.key_dispatch} & 2 & PF-key, ENTER-key, and screen navigation questions. \\
+\hline
+\end{longtable}
+
+\section{RAG Record Structure}
+
+Each indexed record is more than plain text. A record normally contains:
+
+\begin{itemize}
+  \item a stable \code{id};
+  \item a \code{program};
+  \item a \code{type} or \code{chunk_type};
+  \item a readable \code{title};
+  \item a flattened \code{text} field used for retrieval;
+  \item a \code{metadata} object used for filtering, reranking, and provenance.
+\end{itemize}
+
+Important metadata fields include:
+
+\begin{longtable}{|p{0.30\linewidth}|p{0.60\linewidth}|}
+\hline
+\strong{Metadata field} & \strong{Purpose} \\
+\hline
+\code{program} & Limits evidence to a program such as PDCBVC or PDB305. \\
+\hline
+\code{chunk_type} & Identifies the evidence type, such as \code{architecture.copybooks}, \code{dataflow.variable}, or \code{integration.paragraph_context}. \\
+\hline
+\code{source_system} & Identifies whether the record came from MAPA/Hamza, cobol-rekt, or the integration layer. \\
+\hline
+\code{coverage_dimension} & Classifies the evidence as static inventory, deep logic, cross-program, conflict report, or quality confidence. \\
+\hline
+\code{intent_domain} & Connects the record to question families such as copybooks, external programs, control flow, business rules, variable dataflow, or UI navigation. \\
+\hline
+\code{hierarchy_level} & Places the record at enterprise, program, domain, or entity level. \\
+\hline
+\code{parent_id} and \code{parent_type} & Preserve hierarchy and allow related evidence to be grouped. \\
+\hline
+\code{entity_key} & Links evidence about the same entity across source systems. Examples include calls, variables, paragraphs, copybooks, DB2 tables, and SQL includes. \\
+\hline
+\code{target}, \code{call_type}, \code{variable}, \code{paragraph} & Entity-specific metadata used for filtering and exact matching. \\
+\hline
+\code{source_file}, \code{source_path}, \code{source_id}, \code{content_hash} & Provenance and traceability fields. \\
+\hline
+\end{longtable}
+
+\section{Chunking Strategy}
+
+There are two chunking layers.
+
+\subsection{Factory-Level Chunking}
+
+The RAG factory turns JSON artifacts into RAG records. Long text is split by character count. The current build script uses:
+
+\begin{itemize}
+  \item maximum text window: \code{max_text_chars};
+  \item default overlap: 600 characters;
+  \item split preference near newline, sentence, or semicolon boundaries;
+  \item chunk metadata fields \code{chunk_index}, \code{chunk_count}, and \code{content_hash}.
+\end{itemize}
+
+This preserves enough context for complex artifacts while keeping large records manageable.
+
+\subsection{Loader-Level Embedding Split}
+
+The RAG UI loader applies a second split before embeddings. The loader keeps embedding text under \code{MAX_EMBED_TEXT_CHARS = 600}. If a record is longer than that, the loader creates part source IDs such as:
+
+\begin{verbatim}
+rag_documents:<record_id>:part1
+rag_documents:<record_id>:part2
+\end{verbatim}
+
+The metadata receives \code{parent_source_id}, \code{chunk_part_index}, and \code{chunk_part_count}. This layer is not meant to change the logical evidence record. It is an embedding-safety layer for local Ollama.
+
+\section{Indexing Stack}
+
+The RAG runtime uses LlamaIndex over Chroma.
+
+\begin{longtable}{|p{0.34\linewidth}|p{0.58\linewidth}|}
+\hline
+\strong{Component} & \strong{Current value} \\
+\hline
+Vector framework & LlamaIndex \code{VectorStoreIndex} \\
+\hline
+Vector store & Chroma via \code{ChromaVectorStore} \\
+\hline
+Chroma client & \code{chromadb.PersistentClient} \\
+\hline
+Chroma directory & \code{.chroma} \\
+\hline
+Default collection & \code{cobol-dev} \\
+\hline
+Inbox directory & \code{data/inbox} \\
+\hline
+Manifest directory & \code{data/manifests} \\
+\hline
+Index chunk mode & \code{pre_chunked} \\
+\hline
+Embedding batch size & 64 \\
+\hline
+\end{longtable}
+
+The sync step loads documents from the inbox or from an explicit bundle target. It builds a sync plan, compares current source hashes to the manifest, and then adds, updates, skips, or removes records from the Chroma collection. The manifest may also store the path to the BM25 index so hybrid retrieval can combine lexical and vector retrieval.
+
+\section{Model Configuration}
+
+The current runtime is local and Ollama-based.
+
+\begin{longtable}{|p{0.34\linewidth}|p{0.58\linewidth}|}
+\hline
+\strong{Model setting} & \strong{Current value} \\
+\hline
+LLM provider & \code{ollama} \\
+\hline
+LLM model & \code{granite-code:8b-instruct} \\
+\hline
+LLM base URL & \code{http://localhost:11434} \\
+\hline
+Context window & 4096 \\
+\hline
+Request timeout & 300 seconds \\
+\hline
+Temperature & 0.1 \\
+\hline
+Embedding provider & \code{ollama} \\
+\hline
+Embedding model & \code{mxbai-embed-large:latest} \\
+\hline
+Embedding base URL & \code{http://localhost:11434} \\
+\hline
+\end{longtable}
+
+The LLM is not used as the source of truth. It is used to write a concise answer from retrieved sources. The embedding model is used to map chunks and questions into vector space for semantic matching.
+
+\section{Retrieval Basis}
+
+The system retrieves data on several bases at the same time:
+
+\begin{enumerate}
+  \item \strong{Intent}: the question is classified into a domain such as copybooks, external programs, datasets/tables, dead code, comments, business rules, UI navigation, variable dataflow, control flow, error paths, or program summary.
+  \item \strong{Query expansion}: the system appends intent-specific terms to the query. For example, copybook questions are expanded with terms such as \code{copybooks_used}, \code{total_copybooks}, \code{resolved_copybooks}, and \code{stubbed_copybooks}.
+  \item \strong{Metadata}: retrieval and reranking use fields like \code{program}, \code{chunk_type}, \code{source_chunk_type}, \code{entity_key}, \code{target}, \code{variable}, and \code{paragraph}.
+  \item \strong{Semantic similarity}: Chroma retrieves chunks whose embeddings are close to the expanded query embedding.
+  \item \strong{Lexical matching}: BM25 retrieves chunks with direct keyword overlap.
+  \item \strong{Chunk-type boosts}: intent-specific weights prioritize the right evidence families.
+  \item \strong{Exact identifiers}: COBOL-like identifiers in the question receive extra score when present in chunk text or metadata.
+  \item \strong{Entity companions}: when results share an \code{entity_key}, related chunks about the same entity can be pulled in as companion evidence.
+\end{enumerate}
+
+\subsection{Code Snippets Showing the Retrieval Basis}
+
+The following shortened snippets belong in this section because they show the concrete code path behind the retrieval logic. The important point is that retrieval is based on intent, expanded query text, vector search, BM25 search, metadata, and reranking. It is not a blind call to the LLM.
+
+\subsubsection*{Intent Detection and Query Expansion}
+
+\begin{lstlisting}[language=Python]
+effective_k = top_k or config.retrieval.top_k
+mode = config.retrieval.mode
+intent = _detect_intent(query)
+retrieval_query = _expanded_query_for_intent(query, intent)
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python]
+def _expanded_query_for_intent(query: str, intent: str) -> str:
+    expansions = {
+        "copybooks": (
+            "copybooks_used total_copybooks resolved_copybooks "
+            "stubbed_copybook_count stubbed_copybooks copybook resolution"
+        ),
+        "external_programs": (
+            "external program calls LINK XCTL COMMAREA LENGTH "
+            "called programs program transfers"
+        ),
+        "control_flow": (
+            "control flow workflow paragraph logic condition "
+            "sequence branch transition"
+        ),
+    }
+    extra = expansions.get(intent)
+    return query if not extra else f"{query}\n{extra}"
+\end{lstlisting}
+
+\subsubsection*{Hybrid Retrieval Path}
+
+\begin{lstlisting}[language=Python]
+if mode == "hybrid":
+    bm25_path = _find_bm25_path(config)
+    if bm25_path is not None:
+        results = _hybrid(
+            retrieval_query,
+            config,
+            effective_k,
+            chunk_types,
+            bm25_path,
+        )
+        return _rerank_and_expand(query, results, effective_k, config)
+\end{lstlisting}
+
+\subsubsection*{Reciprocal Rank Fusion}
+
+\begin{lstlisting}[language=Python]
+for rank, result in enumerate(vector_results, start=1):
+    chunk_id = result.metadata.get("chunk_id") or result.metadata.get("source_id", "")
+    rrf[chunk_id] = rrf.get(chunk_id, 0.0) + 1.0 / (k + rank)
+
+for rank, (chunk_id, _score, file_path) in enumerate(bm25_hits, start=1):
+    rrf[chunk_id] = rrf.get(chunk_id, 0.0) + 1.0 / (k + rank)
+\end{lstlisting}
+
+\subsubsection*{Metadata and Exact Identifier Scoring}
+
+\begin{lstlisting}[language=Python]
+for key in (
+    "entity_key",
+    "program",
+    "target",
+    "variable",
+    "paragraph",
+    "title",
+    "chunk_id",
+    "source_id",
+    "source_path",
+    "chunk_type",
+    "source_chunk_type",
+):
+    value = result.metadata.get(key)
+    if value:
+        haystack_parts.append(str(value))
+\end{lstlisting}
+
+\subsubsection*{Chunk-Type Boost Configuration}
+
+\begin{lstlisting}
+copybooks:
+  chunk_types:
+    integration.copybook_context: 0.30
+    integration.source_balance: 0.18
+    architecture.copybooks: 0.24
+    architecture.copybook_fields: 0.18
+    global.copybook_usage.summary: 0.18
+    global.copybook_usage: 0.16
+
+control_flow:
+  chunk_types:
+    integration.paragraph_context: 0.32
+    controlflow.cfg: 0.22
+    workflow: 0.20
+    paragraph_logic: 0.20
+\end{lstlisting}
+
+\section{Retrieval Modes}
+
+The configured retrieval mode is \code{hybrid}.
+
+\begin{longtable}{|p{0.22\linewidth}|p{0.68\linewidth}|}
+\hline
+\strong{Mode} & \strong{Behavior} \\
+\hline
+\code{vector} & Uses Chroma semantic search through LlamaIndex. This is good when the user's wording differs from the indexed text. \\
+\hline
+\code{bm25} & Uses the BM25 lexical index only. This is good for exact words, identifiers, and direct keyword matches. \\
+\hline
+\code{hybrid} & Runs vector retrieval and BM25 retrieval, then merges candidates with reciprocal rank fusion. This is the current mode. \\
+\hline
+\end{longtable}
+
+Current retrieval settings:
+
+\begin{itemize}
+  \item \code{top_k = 6};
+  \item \code{bm25_top_k = 12};
+  \item \code{similarity_cutoff = null};
+  \item \code{chunk_type_boosts_path = config/chunk_type_boosts.yaml}.
+\end{itemize}
+
+\section{Hybrid Retrieval Flow}
+
+At query time, the retrieval module performs the following steps:
+
+\begin{enumerate}
+  \item Detect the question intent.
+  \item Expand the query with intent-specific retrieval terms.
+  \item If the configured mode is \code{hybrid}, locate the BM25 index path from the collection manifest.
+  \item Over-retrieve from Chroma. The vector side retrieves at least \code{max(top_k * 2, bm25_top_k)} candidates.
+  \item Retrieve BM25 hits up to \code{bm25_top_k}.
+  \item Merge vector and BM25 results using reciprocal rank fusion.
+  \item Apply intent-aware reranking.
+  \item Expand entity companions by looking for other records with the same \code{entity_key}.
+  \item Return the final evidence list to the answer layer.
+\end{enumerate}
+
+\subsection{Reciprocal Rank Fusion}
+
+Hybrid search combines candidates using reciprocal rank fusion. A result receives score contribution based on its rank in each source:
+
+\[
+score = \sum \frac{1}{k + rank}
+\]
+
+The implementation uses \code{k = 60}. This method rewards chunks that appear near the top of both semantic and lexical retrieval while still allowing a strong result from one retrieval channel to survive.
+
+\section{Intent-Aware Chunk-Type Boosts}
+
+The system has explicit boost tables for different question intents. This prevents a generic semantic match from overpowering a more appropriate evidence type.
+
+\begin{longtable}{|p{0.24\linewidth}|p{0.66\linewidth}|}
+\hline
+\strong{Intent} & \strong{Preferred chunk types} \\
+\hline
+External programs & \code{integration.call_context}, \code{architecture.call_parameters}, \code{architecture.calls}, \code{call_contract}, \code{external_program_calls}. \\
+\hline
+Business rules & \code{business_rule}, \code{business_rule.rag}. \\
+\hline
+UI navigation & \code{integration.paragraph_context}, \code{ui.cics.navigation}, \code{screen.key_dispatch}. \\
+\hline
+Variable dataflow & \code{integration.variable_context}, \code{dataflow.variable}, \code{dataflow.used_variables}, \code{dataflow.literal_assignments}. \\
+\hline
+Datasets and tables & \code{architecture.db2_table}, \code{architecture.sqlinclude}, \code{datasets_tables_resources}, \code{jcl.file_io}. \\
+\hline
+Copybooks & \code{integration.copybook_context}, \code{architecture.copybooks}, \code{architecture.copybook_fields}, \code{global.copybook_usage}. \\
+\hline
+Control flow & \code{integration.paragraph_context}, \code{controlflow.cfg}, \code{workflow}, \code{paragraph_logic}, \code{screen.selection}. \\
+\hline
+Error paths & \code{integration.error_context}, \code{error_path}, \code{quality.error_paths.rich}, \code{paragraph_logic}. \\
+\hline
+Program summary & \code{integration.source_balance}, \code{program.summary}, \code{program_summary}, \code{cobol_analysis_health}. \\
+\hline
+\end{longtable}
+
+These boosts explain why the system can answer different question types differently. A copybook count question should prioritize \code{architecture.copybooks}; a paragraph explanation should prioritize \code{integration.paragraph_context}, \code{paragraph_logic}, and \code{controlflow.cfg}; a call parameter question should prioritize \code{architecture.call_parameters} and \code{call_contract}.
+
+\section{Deterministic Structured Answers}
+
+For exact static facts, the query layer tries deterministic structured answers from \code{final_scripts} before relying on the LLM. This path is used for questions involving:
+
+\begin{itemize}
+  \item copybooks;
+  \item calls and parameters;
+  \item variables and line-level dataflow;
+  \item counts and ``how many'' questions;
+  \item comments and dead code;
+  \item overview and summary questions;
+  \item COMMAREA and communication area evidence.
+\end{itemize}
+
+If a deterministic answer exists, it can be used directly or inserted as privileged structured evidence. Privileged evidence is marked with \code{privileged.final_scripts} or \code{privileged.metadata}. The LLM is told to treat it as high-trust evidence, but still write a fresh answer instead of copying it blindly.
+
+\section{Evidence Validation}
+
+The answer layer contains guardrails before and after LLM generation.
+
+\subsection{Entity Grounding}
+
+The system extracts COBOL-like identifiers from the question. It then checks whether each requested entity appears in the retrieved evidence text or metadata. If an entity is missing, the answer refuses to infer from similar-looking chunks.
+
+For example, if a user asks about a specific variable, the system must retrieve chunks mentioning that exact variable or a compatible prefixed form. Otherwise it returns a grounded refusal.
+
+\subsection{Intent Sufficiency}
+
+The system also checks whether the retrieved chunk types are sufficient for the detected intent. Examples:
+
+\begin{itemize}
+  \item program summary questions require a \code{program.summary}, \code{program_summary}, or privileged structured evidence source;
+  \item external program questions require call or COMMAREA evidence such as \code{architecture.call_parameters}, \code{architecture.calls}, \code{architecture.call}, or \code{call_contract};
+  \item variable dataflow questions require \code{dataflow.variable}, \code{dataflow.used_variables}, or privileged structured evidence;
+  \item control-flow questions about ENTER key behavior require evidence mentioning \code{DFHENTER} or \code{BROWSE-FASE2-ENTER};
+  \item pagination questions require evidence mentioning \code{CALCOLA-NPAG} and \code{NPAGT}.
+\end{itemize}
+
+\subsection{Generated Answer Check}
+
+After the LLM responds, the answer is checked for off-evidence behavior. The system rejects generated prose that contains external URLs, Git commands, installation instructions, generic recommendations, or signs that the model is answering from general knowledge instead of the retrieved sources. In that case, it falls back to supported facts extracted from the retrieved evidence.
+
+\section{Prompt Contract for the LLM}
+
+The LLM receives a prompt with strict rules. The prompt tells the model to:
+
+\begin{itemize}
+  \item answer only from retrieved sources;
+  \item say when sources do not contain enough information;
+  \item treat exact identifiers as mandatory grounding;
+  \item avoid answering about similar identifiers;
+  \item list only edges, conditions, targets, reads, writes, or formulas explicitly present in the sources;
+  \item prefer compact extracted facts over raw flattened JSON;
+  \item treat privileged structured evidence as highest trust;
+  \item keep the answer concise;
+  \item mention source IDs inline when useful.
+\end{itemize}
+
+This makes the LLM a controlled synthesis layer rather than an autonomous analyst.
+
+\section{Persistent Chat Memory}
+
+The RAG chat now has a small persistent conversation memory. This memory is used to make follow-up questions easier to understand. For example, if the first question asks about \code{PDCBVC} copybooks and the next question says ``what about PDB305?'', the chat layer can include the previous turn so the system understands that the user is still discussing copybooks.
+
+This memory is deliberately separate from indexed RAG evidence. It is not embedded, it is not inserted into Chroma, and it is not allowed to become a factual source. It is only used to resolve follow-up wording before retrieval. The answer still has to be supported by retrieved RAG sources.
+
+\subsection{What Is Saved}
+
+The memory stores recent chat turns as JSONL records. Each saved turn contains:
+
+\begin{itemize}
+  \item the user message;
+  \item the assistant answer.
+\end{itemize}
+
+The memory does not persist retrieved source objects. This avoids treating old sources as automatically valid for a new question. Each new answer must retrieve fresh evidence.
+
+\begin{longtable}{|p{0.34\linewidth}|p{0.58\linewidth}|}
+\hline
+\strong{Memory setting} & \strong{Current behavior} \\
+\hline
+Storage file & \code{data/archive/chat_memory.jsonl} \\
+\hline
+Maximum turns loaded & 6 recent turns \\
+\hline
+Stored fields & \code{user}, \code{assistant} \\
+\hline
+Reset behavior & Clears in-memory turns and rewrites the memory file empty \\
+\hline
+Evidence rule & Memory helps resolve follow-up wording, but retrieved RAG chunks remain the evidence source \\
+\hline
+\end{longtable}
+
+\subsection{How Memory Is Injected}
+
+When a new message arrives, the chat layer builds a question that contains the previous turns and the current question. The query layer then extracts only the current question for retrieval, while the prompt still has enough conversation context to resolve references.
+
+\begin{lstlisting}[language=Python]
+def _question_with_history(self, message: str) -> str:
+    if not self.turns:
+        return message
+
+    history = "\n".join(
+        f"User: {turn.user}\nAssistant: {turn.assistant}"
+        for turn in self.turns[-self.max_history :]
+    )
+    return "\n".join(
+        [
+            "Use this conversation history only to resolve follow-up references.",
+            "Do not treat conversation history as indexed evidence.",
+            "",
+            "Conversation history:",
+            history,
+            "",
+            "Current question:",
+            message,
+        ]
+    )
+\end{lstlisting}
+
+The two explicit instructions are important. They tell the answer layer that chat memory is a reference-resolution aid, not a factual database.
+
+\subsection{Saving and Reloading Memory}
+
+The chat session accepts an optional \code{memory_path}. If a path is configured, the session reloads the latest saved turns on startup and writes the newest turns after every answer.
+
+\begin{lstlisting}[language=Python]
+@dataclass
+class ChatSession:
+    config: AppConfig
+    top_k: int | None = None
+    chunk_types: list[str] | None = None
+    max_history: int = 6
+    memory_path: Path | None = None
+    turns: list[ChatTurn] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.memory_path is not None:
+            self.memory_path = Path(self.memory_path)
+            self.turns = self._load_memory()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python]
+def _save_memory(self) -> None:
+    if self.memory_path is None:
+        return
+    try:
+        self.memory_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.memory_path.open("w", encoding="utf-8", newline="\n") as handle:
+            for turn in self.turns[-self.max_history :]:
+                json.dump(self._turn_payload(turn), handle, ensure_ascii=False)
+                handle.write("\n")
+    except OSError:
+        return
+\end{lstlisting}
+
+Only the compact payload is written:
+
+\begin{lstlisting}[language=Python]
+def _turn_payload(self, turn: ChatTurn) -> dict[str, Any]:
+    return {
+        "user": turn.user,
+        "assistant": turn.assistant,
+    }
+\end{lstlisting}
+
+\subsection{API Integration}
+
+The API chat creates the session with a persistent memory path. The path is resolved under the project root when the configured archive directory is relative.
+
+\begin{lstlisting}[language=Python]
+def get_chat_session() -> ChatSession:
+    global _chat_session
+    if _chat_session is None:
+        settings = load_config(CONFIG_PATH)
+        memory_path = _project_path(settings.paths.archive_dir) / "chat_memory.jsonl"
+        _chat_session = ChatSession(config=settings, memory_path=memory_path)
+    return _chat_session
+\end{lstlisting}
+
+The API exposes these memory-related endpoints:
+
+\begin{itemize}
+  \item \code{POST /api/chat}: answers a message and saves the turn;
+  \item \code{GET /api/chat/memory}: returns the recent saved turns;
+  \item \code{POST /api/chat/reset}: clears in-memory and persisted memory.
+\end{itemize}
+
+\subsection{Why Memory Improves Answers}
+
+Persistent chat memory improves follow-up handling without weakening the evidence policy. It helps the RAG understand pronouns, comparisons, and short follow-up questions, but the retrieval step still has to find indexed chunks that support the answer.
+
+The practical rule is:
+
+\begin{quote}
+Memory can clarify what the user means; it cannot prove the answer.
+\end{quote}
+
+\section{Why This RAG Design Is Correct for COBOL Analysis}
+
+COBOL analysis questions often depend on exact identifiers, exact program names, exact COPY statements, and exact line-level evidence. A plain vector search can retrieve semantically related text, but it may confuse totals with subcategories or explain a similar variable instead of the requested one.
+
+The current design reduces that risk through:
+
+\begin{itemize}
+  \item structured metadata;
+  \item exact entity keys;
+  \item intent-specific chunk-type boosts;
+  \item deterministic answers for exact facts;
+  \item hybrid vector and lexical retrieval;
+  \item source-system labels;
+  \item validation before generation;
+  \item final answer provenance.
+\end{itemize}
+
+The practical result is that the system can distinguish between:
+
+\begin{itemize}
+  \item ``total copybooks'' and ``business-classified copybooks'';
+  \item exact call targets and related paragraph context;
+  \item static inventory facts and explanatory cobol-rekt context;
+  \item source-backed claims and unsupported inference.
+\end{itemize}
+
+\section{Known Limitations}
+
+The current architecture is strong, but it still has limitations:
+
+\begin{itemize}
+  \item The loader-level 600-character split can separate nearby facts from the same logical record. Metadata preserves the parent relationship, but retrieval may still need companion expansion.
+  \item Some cobol-rekt chunks can be verbose, and repeated CFG-expanded evidence may need future summarization.
+  \item BM25 requires a manifest path to an available BM25 index. If the manifest lacks it, hybrid mode falls back toward vector retrieval.
+  \item Intent detection is rule-based. It is transparent and predictable, but it can miss unusual phrasing.
+  \item The LLM depends on the local Ollama service. If Ollama or the embedding model is unavailable, the system must fall back to deterministic or retrieved-evidence output.
+\end{itemize}
+
+\section{Conclusion}
+
+The current COBOL RAG is best described as a structured, evidence-first, hybrid retrieval system. It retrieves data from source-backed chunks using semantic similarity, lexical BM25 matching, metadata filters, intent detection, chunk-type boosts, and exact entity keys. It then validates the evidence before invoking the local LLM. This is the right pattern for legacy-code analysis because the answer quality depends less on fluent prose and more on retrieving the correct artifact, field, entity, and source-backed fact.
+
+\section*{Primary Repository References}
+
+\begin{itemize}
+  \item \path{docs/current_rag_architecture.md}
+  \item \path{scripts/pipeline/build_rag_index.py}
+  \item \path{scripts/pipeline/import_cobol_rekt_rag_bundle.py}
+  \item \path{artifacts/final/final_scripts/output/combined/rag_index/combined_rag_manifest.json}
+  \item \path{unused/external_repos/erminlilaj-cobol-rag-pipeline/config/default.yaml}
+  \item \path{unused/external_repos/erminlilaj-cobol-rag-pipeline/src/cobol_rag/chat.py}
+  \item \path{unused/external_repos/erminlilaj-cobol-rag-pipeline/src/cobol_rag/api.py}
+  \item \path{unused/external_repos/erminlilaj-cobol-rag-pipeline/src/cobol_rag/retrieve.py}
+  \item \path{unused/external_repos/erminlilaj-cobol-rag-pipeline/src/cobol_rag/query.py}
+  \item \path{unused/external_repos/erminlilaj-cobol-rag-pipeline/src/cobol_rag/index.py}
+  \item \path{unused/external_repos/erminlilaj-cobol-rag-pipeline/src/cobol_rag/loaders/rag_documents.py}
+\end{itemize}
+
+\end{document}

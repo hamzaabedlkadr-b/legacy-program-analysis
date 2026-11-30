@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">COBOL RAG Retrieval and Model Stack</title>
+  <desc id="desc">Professional enterprise architecture diagram showing the COBOL RAG retrieval details, model settings, storage layer, evidence sources, and answer validation controls.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#256d85"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 40px; font-weight: 700; fill: #0f2a43; }
+    .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 20px; fill: #475569; }
+    .lane { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 18; }
+    .box { stroke-width: 2; rx: 14; }
+    .module { stroke-width: 2; rx: 12; }
+    .label { font-family: Arial, Helvetica, sans-serif; font-size: 17px; font-weight: 700; fill: #334155; text-transform: uppercase; letter-spacing: 0.35px; }
+    .head { font-family: Arial, Helvetica, sans-serif; font-size: 23px; font-weight: 700; fill: #0f172a; }
+    .small { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: #475569; }
+    .item { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #334155; }
+    .mini { font-family: Arial, Helvetica, sans-serif; font-size: 15px; fill: #475569; }
+    .footer { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #475569; }
+    .arrow { fill: none; stroke: #256d85; stroke-width: 3; marker-end: url(#arrow); }
+    .muted-arrow { fill: none; stroke: #64748b; stroke-width: 2.5; marker-end: url(#arrow); }
+    .dashed-arrow { fill: none; stroke: #64748b; stroke-width: 2.5; stroke-dasharray: 8 7; marker-end: url(#arrow); }
+  </style>
+
+  <rect class="bg" width="1600" height="900"/>
+
+  <text class="title" x="800" y="56" text-anchor="middle">COBOL RAG Retrieval and Model Stack</text>
+  <text class="subtitle" x="800" y="90" text-anchor="middle">The current system combines deterministic COBOL artifacts, hybrid retrieval, local Ollama models, and evidence-first validation.</text>
+
+  <rect class="lane" x="60" y="122" width="1480" height="156"/>
+  <text class="label" x="88" y="158">Query-Time Flow</text>
+
+  <rect class="module" x="92" y="184" width="190" height="62" fill="#fff7e8" stroke="#c69a45"/>
+  <text class="head" x="118" y="211">User Question</text>
+  <text class="small" x="118" y="235">COBOL analysis query</text>
+
+  <rect class="module" x="346" y="184" width="210" height="62" fill="#eaf3f8" stroke="#6ea4b7"/>
+  <text class="head" x="372" y="211">Routing Layer</text>
+  <text class="small" x="372" y="235">scope + intent + filters</text>
+
+  <rect class="module" x="620" y="184" width="220" height="62" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="head" x="646" y="211">Hybrid Retrieval</text>
+  <text class="small" x="646" y="235">Chroma + BM25 + rerank</text>
+
+  <rect class="module" x="904" y="184" width="210" height="62" fill="#f4f7fb" stroke="#8da2bd"/>
+  <text class="head" x="930" y="211">Context Pack</text>
+  <text class="small" x="930" y="235">facts + metadata + sources</text>
+
+  <rect class="module" x="1178" y="184" width="160" height="62" fill="#eef8f3" stroke="#86b99f"/>
+  <text class="head" x="1204" y="211">LLM</text>
+  <text class="small" x="1204" y="235">grounded synthesis</text>
+
+  <rect class="module" x="1398" y="184" width="112" height="62" fill="#eef6ff" stroke="#8da2bd"/>
+  <text class="head" x="1419" y="211">Answer</text>
+  <text class="small" x="1419" y="235">with sources</text>
+
+  <path class="arrow" d="M282 215 H334"/>
+  <path class="arrow" d="M556 215 H608"/>
+  <path class="arrow" d="M840 215 H892"/>
+  <path class="arrow" d="M1114 215 H1166"/>
+  <path class="arrow" d="M1338 215 H1386"/>
+
+  <rect class="lane" x="60" y="314" width="1480" height="382"/>
+
+  <rect class="box" x="92" y="348" width="330" height="302" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="92" y="348" width="330" height="12" rx="6" fill="#315b7d"/>
+  <text class="label" x="118" y="390">Knowledge Sources</text>
+  <text class="head" x="118" y="424">Indexed COBOL Evidence</text>
+  <circle cx="126" cy="462" r="5" fill="#315b7d"/>
+  <text class="item" x="144" y="468">MAPA/Hamza final_scripts artifacts</text>
+  <circle cx="126" cy="496" r="5" fill="#315b7d"/>
+  <text class="item" x="144" y="502">cobol-rekt knowledge-base_rag</text>
+  <circle cx="126" cy="530" r="5" fill="#315b7d"/>
+  <text class="item" x="144" y="536">integration.call_context</text>
+  <circle cx="126" cy="564" r="5" fill="#315b7d"/>
+  <text class="item" x="144" y="570">integration.paragraph_context</text>
+  <circle cx="126" cy="598" r="5" fill="#315b7d"/>
+  <text class="item" x="144" y="604">integration.variable_context</text>
+  <text class="mini" x="118" y="632">JSONL: PDB305_PDCBVC_combined.jsonl</text>
+
+  <rect class="box" x="462" y="348" width="330" height="302" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="462" y="348" width="330" height="12" rx="6" fill="#2f7d73"/>
+  <text class="label" x="488" y="390">Index and Storage</text>
+  <text class="head" x="488" y="424">LlamaIndex + Chroma</text>
+  <circle cx="496" cy="462" r="5" fill="#2f7d73"/>
+  <text class="item" x="514" y="468">VectorStoreIndex</text>
+  <circle cx="496" cy="496" r="5" fill="#2f7d73"/>
+  <text class="item" x="514" y="502">ChromaVectorStore</text>
+  <circle cx="496" cy="530" r="5" fill="#2f7d73"/>
+  <text class="item" x="514" y="536">PersistentClient path: .chroma</text>
+  <circle cx="496" cy="564" r="5" fill="#2f7d73"/>
+  <text class="item" x="514" y="570">collection: cobol-dev</text>
+  <circle cx="496" cy="598" r="5" fill="#2f7d73"/>
+  <text class="item" x="514" y="604">chunk_mode: pre_chunked</text>
+  <text class="mini" x="488" y="632">batch_size: 64; max embed text: 600 chars</text>
+
+  <rect class="box" x="832" y="348" width="330" height="302" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="832" y="348" width="330" height="12" rx="6" fill="#b4832c"/>
+  <text class="label" x="858" y="390">Retrieval Details</text>
+  <text class="head" x="858" y="424">Hybrid Search Pipeline</text>
+  <circle cx="866" cy="462" r="5" fill="#b4832c"/>
+  <text class="item" x="884" y="468">mode: hybrid</text>
+  <circle cx="866" cy="496" r="5" fill="#b4832c"/>
+  <text class="item" x="884" y="502">top_k: 6; bm25_top_k: 12</text>
+  <circle cx="866" cy="530" r="5" fill="#b4832c"/>
+  <text class="item" x="884" y="536">metadata filters by chunk type</text>
+  <circle cx="866" cy="564" r="5" fill="#b4832c"/>
+  <text class="item" x="884" y="570">reciprocal rank fusion</text>
+  <circle cx="866" cy="598" r="5" fill="#b4832c"/>
+  <text class="item" x="884" y="604">intent-aware rerank + boosts</text>
+  <text class="mini" x="858" y="632">chunk_type_boosts.yaml; entity companions</text>
+
+  <rect class="box" x="1202" y="348" width="308" height="302" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="1202" y="348" width="308" height="12" rx="6" fill="#64748b"/>
+  <text class="label" x="1228" y="390">Model Details</text>
+  <text class="head" x="1228" y="424">Local Ollama Runtime</text>
+  <circle cx="1236" cy="462" r="5" fill="#64748b"/>
+  <text class="item" x="1254" y="468">embedding: mxbai-embed-large:latest</text>
+  <circle cx="1236" cy="496" r="5" fill="#64748b"/>
+  <text class="item" x="1254" y="502">LLM: granite-code:8b-instruct</text>
+  <circle cx="1236" cy="530" r="5" fill="#64748b"/>
+  <text class="item" x="1254" y="536">base_url: localhost:11434</text>
+  <circle cx="1236" cy="564" r="5" fill="#64748b"/>
+  <text class="item" x="1254" y="570">context_window: 4096</text>
+  <circle cx="1236" cy="598" r="5" fill="#64748b"/>
+  <text class="item" x="1254" y="604">temperature: 0.1</text>
+  <text class="mini" x="1228" y="632">request_timeout: 300 seconds</text>
+
+  <path class="muted-arrow" d="M422 499 H450"/>
+  <path class="muted-arrow" d="M792 499 H820"/>
+  <path class="muted-arrow" d="M1162 499 H1190"/>
+
+  <rect class="lane" x="60" y="730" width="1480" height="106"/>
+  <text class="label" x="88" y="766">Answer Controls</text>
+
+  <rect class="module" x="236" y="780" width="230" height="38" fill="#ffffff" stroke="#8da2bd"/>
+  <text class="item" x="351" y="805" text-anchor="middle">final_scripts exact facts</text>
+
+  <rect class="module" x="526" y="780" width="230" height="38" fill="#ffffff" stroke="#8da2bd"/>
+  <text class="item" x="641" y="805" text-anchor="middle">require_citations: true</text>
+
+  <rect class="module" x="816" y="780" width="230" height="38" fill="#ffffff" stroke="#8da2bd"/>
+  <text class="item" x="931" y="805" text-anchor="middle">show_sources: true</text>
+
+  <rect class="module" x="1106" y="780" width="230" height="38" fill="#ffffff" stroke="#8da2bd"/>
+  <text class="item" x="1221" y="805" text-anchor="middle">no evidence means no inference</text>
+
+  <path class="arrow" d="M351 730 V718 H730 V662"/>
+  <path class="arrow" d="M641 730 V718 H997 V662"/>
+  <path class="arrow" d="M931 730 V718 H997 V662"/>
+  <path class="arrow" d="M1221 730 V718 H1356 V662"/>
+  <path class="dashed-arrow" d="M1221 780 V714 H1000 V662"/>
+
+  <rect x="60" y="854" width="1480" height="34" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="footer" x="800" y="877" text-anchor="middle">Core principle: retrieve the right evidence first, then let the local LLM synthesize only from that evidence with sources attached.</text>
+</svg>

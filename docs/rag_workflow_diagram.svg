@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Legacy COBOL RAG Workflow</title>
+  <desc id="desc">Enterprise workflow diagram showing source input, RAG processing layers, review, execution, output, and validation.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#256d85" />
+    </marker>
+    <filter id="softShadow" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 40px; font-weight: 700; fill: #0f2a43; }
+    .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 21px; fill: #475569; }
+    .label { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 700; fill: #334155; text-transform: uppercase; letter-spacing: 0.4px; }
+    .box-title { font-family: Arial, Helvetica, sans-serif; font-size: 25px; font-weight: 700; fill: #0f172a; }
+    .box-small { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #475569; }
+    .section-title { font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: 700; fill: #0f172a; }
+    .item { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #334155; }
+    .bottom-title { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .footer { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #475569; }
+    .box { stroke-width: 2; rx: 14; filter: url(#softShadow); }
+    .arrow { fill: none; stroke: #256d85; stroke-width: 3; marker-end: url(#arrow); }
+    .thin-arrow { fill: none; stroke: #64748b; stroke-width: 2.5; marker-end: url(#arrow); }
+  </style>
+
+  <rect class="bg" width="1600" height="900" />
+
+  <text class="title" x="800" y="58" text-anchor="middle">Legacy COBOL RAG Workflow</text>
+  <text class="subtitle" x="800" y="92" text-anchor="middle">Source artifacts are parsed, enriched, indexed, reviewed, and validated so answers remain grounded in evidence.</text>
+
+  <rect class="box" x="70" y="138" width="360" height="128" fill="#eaf3f8" stroke="#6ea4b7" />
+  <text class="label" x="98" y="176">Step 1</text>
+  <text class="box-title" x="98" y="210">Legacy Program Sources</text>
+  <text class="box-small" x="98" y="240">COBOL, copybooks, BMS maps, JCL,</text>
+  <text class="box-small" x="98" y="264">generated artifacts</text>
+
+  <rect class="box" x="602" y="138" width="460" height="128" fill="#edf7f4" stroke="#6aa997" />
+  <text class="label" x="630" y="176">Step 2</text>
+  <text class="box-title" x="630" y="210">RAG Processing Engine</text>
+  <text class="box-small" x="630" y="240">Combines parsing, metadata, chunks,</text>
+  <text class="box-small" x="630" y="264">embeddings, and evidence references</text>
+
+  <rect class="box" x="1220" y="138" width="310" height="128" fill="#f3f6fb" stroke="#8da2bd" />
+  <text class="label" x="1248" y="176">Output Context</text>
+  <text class="box-title" x="1248" y="210">Searchable Index</text>
+  <text class="box-small" x="1248" y="240">Program-aware retrieval</text>
+  <text class="box-small" x="1248" y="264">with traceable metadata</text>
+
+  <path class="arrow" d="M430 202 H590" />
+  <path class="arrow" d="M1062 202 H1208" />
+
+  <rect class="box" x="70" y="340" width="430" height="190" fill="#ffffff" stroke="#94a3b8" />
+  <rect x="70" y="340" width="430" height="12" fill="#315b7d" rx="6" />
+  <text class="label" x="98" y="382">Section A</text>
+  <text class="section-title" x="98" y="416">Program Structure Detection</text>
+  <circle cx="108" cy="452" r="5" fill="#256d85" />
+  <text class="item" x="126" y="458">COPY statements</text>
+  <circle cx="108" cy="488" r="5" fill="#256d85" />
+  <text class="item" x="126" y="494">Paragraphs and sections</text>
+  <circle cx="108" cy="524" r="5" fill="#256d85" />
+  <text class="item" x="126" y="530">Calls and CICS commands</text>
+
+  <rect class="box" x="585" y="340" width="430" height="190" fill="#ffffff" stroke="#94a3b8" />
+  <rect x="585" y="340" width="430" height="12" fill="#2f7d73" rx="6" />
+  <text class="label" x="613" y="382">Section B</text>
+  <text class="section-title" x="613" y="416">Semantic Processing</text>
+  <circle cx="623" cy="452" r="5" fill="#2f7d73" />
+  <text class="item" x="641" y="458">Business rules</text>
+  <circle cx="623" cy="488" r="5" fill="#2f7d73" />
+  <text class="item" x="641" y="494">Control-flow paths</text>
+  <circle cx="623" cy="524" r="5" fill="#2f7d73" />
+  <text class="item" x="641" y="530">Dataflow variables</text>
+
+  <rect class="box" x="1100" y="340" width="430" height="190" fill="#ffffff" stroke="#94a3b8" />
+  <rect x="1100" y="340" width="430" height="12" fill="#b4832c" rx="6" />
+  <text class="label" x="1128" y="382">Section C</text>
+  <text class="section-title" x="1128" y="416">Retrieval Packaging</text>
+  <circle cx="1138" cy="452" r="5" fill="#b4832c" />
+  <text class="item" x="1156" y="458">Chunk metadata</text>
+  <circle cx="1138" cy="488" r="5" fill="#b4832c" />
+  <text class="item" x="1156" y="494">Source evidence</text>
+  <circle cx="1138" cy="524" r="5" fill="#b4832c" />
+  <text class="item" x="1156" y="530">Program comparison records</text>
+
+  <path class="thin-arrow" d="M832 266 V304 H285 V328" />
+  <path class="thin-arrow" d="M832 266 V328" />
+  <path class="thin-arrow" d="M832 266 V304 H1315 V328" />
+  <path class="arrow" d="M500 435 H573" />
+  <path class="arrow" d="M1015 435 H1088" />
+
+  <rect class="box" x="70" y="638" width="160" height="86" fill="#eef6ff" stroke="#8da2bd" />
+  <text class="label" x="94" y="670">Step 3</text>
+  <text class="bottom-title" x="94" y="704">RAG Documents</text>
+
+  <rect class="box" x="300" y="638" width="168" height="86" fill="#f4f7fb" stroke="#8da2bd" />
+  <text class="label" x="324" y="670">Step 4</text>
+  <text class="bottom-title" x="324" y="704">Reviewer Check</text>
+
+  <rect class="box" x="538" y="638" width="190" height="86" fill="#eef8f3" stroke="#86b99f" />
+  <text class="label" x="562" y="670">Step 5</text>
+  <text class="bottom-title" x="562" y="704">Index Configuration</text>
+
+  <rect class="box" x="798" y="638" width="170" height="86" fill="#fff7e8" stroke="#c69a45" />
+  <text class="label" x="822" y="670">Step 6</text>
+  <text class="bottom-title" x="822" y="704">Query Execution</text>
+
+  <rect class="box" x="1038" y="638" width="168" height="86" fill="#eef6ff" stroke="#8da2bd" />
+  <text class="label" x="1062" y="670">Step 7</text>
+  <text class="bottom-title" x="1062" y="704">Grounded Answer</text>
+
+  <rect class="box" x="1276" y="638" width="210" height="86" fill="#f4f7fb" stroke="#8da2bd" />
+  <text class="label" x="1300" y="670">Step 8</text>
+  <text class="bottom-title" x="1300" y="704">Validation Re-scan</text>
+
+  <path class="arrow" d="M285 530 V590 H150 V626" />
+  <path class="arrow" d="M1315 530 V590 H150 V626" />
+  <path class="arrow" d="M230 681 H288" />
+  <path class="arrow" d="M468 681 H526" />
+  <path class="arrow" d="M728 681 H786" />
+  <path class="arrow" d="M968 681 H1026" />
+  <path class="arrow" d="M1206 681 H1264" />
+  <path class="thin-arrow" d="M1381 638 V590 H832 V278" />
+
+  <rect x="70" y="790" width="1460" height="52" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+  <text class="footer" x="800" y="823" text-anchor="middle">Main principle: totals and claims must be derived from source-backed fields, not from heuristic subcategories alone.</text>
+</svg>

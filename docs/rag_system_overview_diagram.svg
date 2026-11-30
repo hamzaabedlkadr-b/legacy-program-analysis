@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">RAG System Overview</title>
+  <desc id="desc">Enterprise diagram explaining how retrieval-augmented generation prepares source knowledge, retrieves evidence, generates grounded answers, and validates results.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#256d85"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 40px; font-weight: 700; fill: #0f2a43; }
+    .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 21px; fill: #475569; }
+    .band-label { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 700; fill: #334155; text-transform: uppercase; letter-spacing: 0.4px; }
+    .head { font-family: Arial, Helvetica, sans-serif; font-size: 24px; font-weight: 700; fill: #0f172a; }
+    .small { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #475569; }
+    .note { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #334155; }
+    .footer { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #475569; }
+    .box { stroke-width: 2; rx: 14; }
+    .module { stroke-width: 2; rx: 12; }
+    .arrow { fill: none; stroke: #256d85; stroke-width: 3; marker-end: url(#arrow); }
+    .muted-arrow { fill: none; stroke: #64748b; stroke-width: 2.5; marker-end: url(#arrow); }
+    .dash-arrow { fill: none; stroke: #64748b; stroke-width: 2.5; stroke-dasharray: 8 7; marker-end: url(#arrow); }
+    .lane { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 18; }
+  </style>
+
+  <rect class="bg" width="1600" height="900"/>
+
+  <text class="title" x="800" y="58" text-anchor="middle">RAG System Overview</text>
+  <text class="subtitle" x="800" y="92" text-anchor="middle">Retrieval-Augmented Generation answers by finding source evidence first, then generating with that evidence attached.</text>
+
+  <rect class="lane" x="70" y="132" width="1460" height="222"/>
+  <text class="band-label" x="100" y="170">Knowledge Preparation</text>
+
+  <rect class="box" x="104" y="198" width="260" height="104" fill="#eaf3f8" stroke="#6ea4b7"/>
+  <text class="head" x="132" y="236">Source Content</text>
+  <text class="small" x="132" y="266">Files, records, code,</text>
+  <text class="small" x="132" y="289">documents, artifacts</text>
+
+  <rect class="box" x="444" y="198" width="260" height="104" fill="#f4f7fb" stroke="#8da2bd"/>
+  <text class="head" x="472" y="236">Chunking</text>
+  <text class="small" x="472" y="266">Small searchable units</text>
+  <text class="small" x="472" y="289">with stable boundaries</text>
+
+  <rect class="box" x="784" y="198" width="260" height="104" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="head" x="812" y="236">Metadata</text>
+  <text class="small" x="812" y="266">Program, type, title,</text>
+  <text class="small" x="812" y="289">source, evidence</text>
+
+  <rect class="box" x="1124" y="198" width="352" height="104" fill="#eef8f3" stroke="#86b99f"/>
+  <text class="head" x="1152" y="236">Search Index</text>
+  <text class="small" x="1152" y="266">Embeddings plus structured</text>
+  <text class="small" x="1152" y="289">filters and traceability</text>
+
+  <path class="arrow" d="M364 250 H432"/>
+  <path class="arrow" d="M704 250 H772"/>
+  <path class="arrow" d="M1044 250 H1112"/>
+
+  <rect class="lane" x="70" y="400" width="1460" height="272"/>
+  <text class="band-label" x="100" y="438">Question Answering</text>
+
+  <rect class="box" x="104" y="474" width="260" height="112" fill="#fff7e8" stroke="#c69a45"/>
+  <text class="head" x="132" y="513">User Question</text>
+  <text class="small" x="132" y="543">The system identifies</text>
+  <text class="small" x="132" y="566">the required evidence</text>
+
+  <rect class="box" x="444" y="474" width="260" height="112" fill="#eaf3f8" stroke="#6ea4b7"/>
+  <text class="head" x="472" y="513">Retriever</text>
+  <text class="small" x="472" y="543">Finds relevant chunks</text>
+  <text class="small" x="472" y="566">and source fields</text>
+
+  <rect class="box" x="784" y="474" width="260" height="112" fill="#f4f7fb" stroke="#8da2bd"/>
+  <text class="head" x="812" y="513">Context Pack</text>
+  <text class="small" x="812" y="543">Selected facts, metadata,</text>
+  <text class="small" x="812" y="566">and citations</text>
+
+  <rect class="box" x="1124" y="474" width="352" height="112" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="head" x="1152" y="513">Answer Engine</text>
+  <text class="small" x="1152" y="543">Generates the response</text>
+  <text class="small" x="1152" y="566">from retrieved evidence</text>
+
+  <path class="arrow" d="M364 530 H432"/>
+  <path class="arrow" d="M704 530 H772"/>
+  <path class="arrow" d="M1044 530 H1112"/>
+  <path class="muted-arrow" d="M1300 302 V382 H574 V462"/>
+
+  <rect class="module" x="784" y="618" width="260" height="34" fill="#ffffff" stroke="#cbd5e1"/>
+  <text class="note" x="914" y="641" text-anchor="middle">Only retrieved evidence is passed forward</text>
+
+  <rect class="lane" x="70" y="716" width="1460" height="94"/>
+  <text class="band-label" x="100" y="754">Validation Loop</text>
+
+  <rect class="module" x="304" y="742" width="230" height="44" fill="#ffffff" stroke="#8da2bd"/>
+  <text class="note" x="419" y="771" text-anchor="middle">Grounded Answer</text>
+
+  <rect class="module" x="624" y="742" width="230" height="44" fill="#ffffff" stroke="#8da2bd"/>
+  <text class="note" x="739" y="771" text-anchor="middle">Evidence Review</text>
+
+  <rect class="module" x="944" y="742" width="230" height="44" fill="#ffffff" stroke="#8da2bd"/>
+  <text class="note" x="1059" y="771" text-anchor="middle">Validation</text>
+
+  <rect class="module" x="1264" y="742" width="230" height="44" fill="#ffffff" stroke="#8da2bd"/>
+  <text class="note" x="1379" y="771" text-anchor="middle">Index Tuning</text>
+
+  <path class="arrow" d="M1300 586 V696 H419 V730"/>
+  <path class="arrow" d="M534 764 H612"/>
+  <path class="arrow" d="M854 764 H932"/>
+  <path class="arrow" d="M1174 764 H1252"/>
+  <path class="dash-arrow" d="M1379 742 V696 H1300 V314"/>
+
+  <rect x="70" y="842" width="1460" height="42" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="footer" x="800" y="869" text-anchor="middle">Core idea: RAG improves answers by grounding generation in retrieved, reviewable source evidence instead of relying on memory alone.</text>
+</svg>

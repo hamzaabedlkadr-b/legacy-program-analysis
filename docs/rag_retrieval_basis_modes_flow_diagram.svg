@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Retrieval Basis, Modes, and Hybrid Flow</title>
+  <desc id="desc">Professional enterprise diagram explaining retrieval basis, retrieval modes, and hybrid retrieval flow for the COBOL RAG system.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#256d85"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 40px; font-weight: 700; fill: #0f2a43; }
+    .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 21px; fill: #475569; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 18; }
+    .box { stroke-width: 2; rx: 14; }
+    .mini { stroke-width: 2; rx: 11; }
+    .panel-label { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 700; fill: #334155; text-transform: uppercase; letter-spacing: 0.4px; }
+    .head { font-family: Arial, Helvetica, sans-serif; font-size: 24px; font-weight: 700; fill: #0f172a; }
+    .small { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #475569; }
+    .item { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #334155; }
+    .tiny { font-family: Arial, Helvetica, sans-serif; font-size: 15px; fill: #64748b; }
+    .footer { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #475569; }
+    .arrow { fill: none; stroke: #256d85; stroke-width: 3; marker-end: url(#arrow); }
+    .muted-arrow { fill: none; stroke: #64748b; stroke-width: 2.5; marker-end: url(#arrow); }
+    .dash-arrow { fill: none; stroke: #64748b; stroke-width: 2.5; stroke-dasharray: 8 7; marker-end: url(#arrow); }
+  </style>
+
+  <rect class="bg" width="1600" height="900"/>
+
+  <text class="title" x="800" y="58" text-anchor="middle">Retrieval Basis, Modes, and Hybrid Flow</text>
+  <text class="subtitle" x="800" y="92" text-anchor="middle">The RAG retrieves evidence by combining question intent, metadata, semantic similarity, exact keywords, and reranking.</text>
+
+  <rect class="panel" x="60" y="132" width="460" height="610"/>
+  <rect x="60" y="132" width="460" height="14" rx="7" fill="#315b7d"/>
+  <text class="panel-label" x="92" y="184">Retrieval Basis</text>
+  <text class="head" x="92" y="220">What the system uses</text>
+  <text class="small" x="92" y="249">to find the right chunks</text>
+
+  <rect class="mini" x="92" y="286" width="180" height="58" fill="#eaf3f8" stroke="#6ea4b7"/>
+  <text class="item" x="112" y="312">Intent detection</text>
+  <text class="tiny" x="112" y="334">copybooks, calls, flow</text>
+
+  <rect class="mini" x="308" y="286" width="180" height="58" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="item" x="328" y="312">Query expansion</text>
+  <text class="tiny" x="328" y="334">adds domain terms</text>
+
+  <rect class="mini" x="92" y="372" width="180" height="58" fill="#f4f7fb" stroke="#8da2bd"/>
+  <text class="item" x="112" y="398">Metadata fields</text>
+  <text class="tiny" x="112" y="420">program, chunk_type</text>
+
+  <rect class="mini" x="308" y="372" width="180" height="58" fill="#fff7e8" stroke="#c69a45"/>
+  <text class="item" x="328" y="398">Exact identifiers</text>
+  <text class="tiny" x="328" y="420">variables, programs</text>
+
+  <rect class="mini" x="92" y="458" width="180" height="58" fill="#eef8f3" stroke="#86b99f"/>
+  <text class="item" x="112" y="484">Semantic similarity</text>
+  <text class="tiny" x="112" y="506">meaning-based match</text>
+
+  <rect class="mini" x="308" y="458" width="180" height="58" fill="#eef6ff" stroke="#8da2bd"/>
+  <text class="item" x="328" y="484">BM25 keywords</text>
+  <text class="tiny" x="328" y="506">literal term match</text>
+
+  <rect class="mini" x="92" y="544" width="180" height="58" fill="#f4f7fb" stroke="#8da2bd"/>
+  <text class="item" x="112" y="570">Chunk boosts</text>
+  <text class="tiny" x="112" y="592">intent-specific weights</text>
+
+  <rect class="mini" x="308" y="544" width="180" height="58" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="item" x="328" y="570">Entity companions</text>
+  <text class="tiny" x="328" y="592">same entity_key</text>
+
+  <rect class="box" x="92" y="642" width="396" height="60" fill="#ffffff" stroke="#cbd5e1"/>
+  <text class="small" x="112" y="668">Basis: choose evidence by meaning,</text>
+  <text class="small" x="112" y="692">exact COBOL names, and metadata.</text>
+
+  <rect class="panel" x="570" y="132" width="460" height="610"/>
+  <rect x="570" y="132" width="460" height="14" rx="7" fill="#2f7d73"/>
+  <text class="panel-label" x="602" y="184">Retrieval Modes</text>
+  <text class="head" x="602" y="220">How candidates are searched</text>
+  <text class="small" x="602" y="249">configured mode: hybrid</text>
+
+  <rect class="box" x="612" y="298" width="376" height="94" fill="#eaf3f8" stroke="#6ea4b7"/>
+  <text class="head" x="642" y="331">Vector mode</text>
+  <text class="small" x="642" y="359">Chroma semantic search finds chunks</text>
+  <text class="small" x="642" y="383">that are close in meaning.</text>
+
+  <rect class="box" x="612" y="432" width="376" height="94" fill="#fff7e8" stroke="#c69a45"/>
+  <text class="head" x="642" y="465">BM25 mode</text>
+  <text class="small" x="642" y="493">Lexical search finds chunks with exact</text>
+  <text class="small" x="642" y="517">keywords and COBOL identifiers.</text>
+
+  <rect class="box" x="612" y="566" width="376" height="104" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="head" x="642" y="599">Hybrid mode</text>
+  <text class="small" x="642" y="627">Runs vector + BM25, then merges</text>
+  <text class="small" x="642" y="651">and reranks the evidence candidates.</text>
+
+  <path class="muted-arrow" d="M800 392 V420"/>
+  <path class="muted-arrow" d="M800 526 V554"/>
+
+  <rect class="panel" x="1080" y="132" width="460" height="610"/>
+  <rect x="1080" y="132" width="460" height="14" rx="7" fill="#b4832c"/>
+  <text class="panel-label" x="1112" y="184">Hybrid Retrieval Flow</text>
+  <text class="head" x="1112" y="220">What happens at query time</text>
+  <text class="small" x="1112" y="249">from question to evidence pack</text>
+
+  <rect class="mini" x="1130" y="286" width="150" height="56" fill="#fff7e8" stroke="#c69a45"/>
+  <text class="item" x="1150" y="312">Question</text>
+  <text class="tiny" x="1150" y="333">user input</text>
+
+  <rect class="mini" x="1340" y="286" width="150" height="56" fill="#eaf3f8" stroke="#6ea4b7"/>
+  <text class="item" x="1360" y="312">Intent</text>
+  <text class="tiny" x="1360" y="333">detect domain</text>
+
+  <rect class="mini" x="1130" y="384" width="150" height="56" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="item" x="1150" y="410">Expanded query</text>
+  <text class="tiny" x="1150" y="431">add terms</text>
+
+  <rect class="mini" x="1340" y="384" width="150" height="56" fill="#eef8f3" stroke="#86b99f"/>
+  <text class="item" x="1360" y="410">Vector search</text>
+  <text class="tiny" x="1360" y="431">Chroma</text>
+
+  <rect class="mini" x="1130" y="482" width="150" height="56" fill="#eef6ff" stroke="#8da2bd"/>
+  <text class="item" x="1150" y="508">BM25 search</text>
+  <text class="tiny" x="1150" y="529">keywords</text>
+
+  <rect class="mini" x="1340" y="482" width="150" height="56" fill="#fff7e8" stroke="#c69a45"/>
+  <text class="item" x="1360" y="508">RRF merge</text>
+  <text class="tiny" x="1360" y="529">fuse ranks</text>
+
+  <rect class="mini" x="1130" y="580" width="150" height="56" fill="#f4f7fb" stroke="#8da2bd"/>
+  <text class="item" x="1150" y="606">Rerank</text>
+  <text class="tiny" x="1150" y="627">boost + identifiers</text>
+
+  <rect class="mini" x="1340" y="580" width="150" height="56" fill="#edf7f4" stroke="#6aa997"/>
+  <text class="item" x="1360" y="606">Evidence pack</text>
+  <text class="tiny" x="1360" y="627">sources for LLM</text>
+
+  <path class="arrow" d="M1280 314 H1328"/>
+  <path class="arrow" d="M1415 342 V372"/>
+  <path class="arrow" d="M1340 412 H1292"/>
+  <path class="arrow" d="M1205 440 V470"/>
+  <path class="arrow" d="M1280 510 H1328"/>
+  <path class="arrow" d="M1415 538 V568"/>
+  <path class="arrow" d="M1340 608 H1292"/>
+  <path class="arrow" d="M1280 608 H1328"/>
+
+  <path class="arrow" d="M520 437 H558"/>
+  <path class="arrow" d="M1030 437 H1068"/>
+  <path class="dash-arrow" d="M988 618 H1070"/>
+
+  <rect x="60" y="790" width="1480" height="54" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="footer" x="800" y="824" text-anchor="middle">Core principle: hybrid retrieval protects COBOL answers by combining semantic meaning with exact identifiers and source-backed metadata.</text>
+</svg>
